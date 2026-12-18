@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SCORM 1.2 test harness · Spot the phish</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+  <link rel="stylesheet" href="harness.css">
+</head>
+<body class="tl-base">
+  <a class="tl-skip" href="#controls">Skip to harness controls</a>
+  <header class="h-bar">
+    <div class="h-bar__inner">
+      <img src="../assets/logo/tideline-mark.svg" alt="" width="28" height="28">
+      <h1 class="h-bar__title">SCORM 1.2 test harness</h1>
+      <p class="h-bar__meta">Acts like an LMS for <a href="../index.html?preview=1">Spot the phish</a>. Every call is checked against the SCORM 1.2 data model and logged.</p>
+    </div>
+  </header>
+
+  <main class="h-main">
+    <section class="h-course" aria-labelledby="course-h">
+      <div class="h-course__head">
+        <h2 class="tl-h5" id="course-h">Course window</h2>
+        <p class="h-status" id="api-status" role="status">API: not initialized</p>
+      </div>
+      <div class="h-frame">
+        <iframe id="course" name="course" title="Course window: Spot the phish" hidden></iframe>
+        <div class="h-frame__empty" id="frame-empty">
+          <p class="tl-h5">The course window is closed.</p>
+          <p class="tl-small">Select Launch course to open it, the way a learner would from an LMS.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="h-side" id="controls" aria-label="Harness controls and data">
+      <section class="h-panel" aria-labelledby="ctl-h">
+        <h2 class="tl-h5" id="ctl-h">Controls</h2>
+        <div class="tl-btn-group">
+          <button type="button" class="tl-btn tl-btn--primary tl-btn--sm" id="launch">Launch course</button>
+          <button type="button" class="tl-btn tl-btn--secondary tl-btn--sm" id="close" disabled>Close course window</button>
+        </div>
+        <div class="tl-btn-group h-gap">
+          <button type="button" class="tl-btn tl-btn--text tl-btn--sm" id="reset">Reset learner record</button>
+          <button type="button" class="tl-btn tl-btn--text tl-btn--sm" id="download">Download log (JSON)</button>
+        </div>
+        <p class="tl-small">The learner record is kept in this browser's storage between launches, like an LMS database. Closing the window unloads the course, which should end its session with LMSFinish.</p>
+      </section>
+
+      <section class="h-panel" aria-labelledby="log-h">
+        <div class="h-log-head">
+          <h2 class="tl-h5" id="log-h">API call log <span class="h-count" id="log-count"></span></h2>
+          <label class="tl-check h-check"><input type="checkbox" id="show-errors"> Show error checks</label>
+        </div>
+        <p class="tl-small" id="log-summary" role="status"></p>
+        <div class="h-table-wrap h-table-wrap--log" tabindex="0" role="region" aria-labelledby="log-h">
+          <table class="h-table h-table--log" id="log"><caption class="tl-visually-hidden">Every SCORM API call, newest first</caption><thead><tr><th scope="col">#</th><th scope="col">Call</th><th scope="col">Arguments</th><th scope="col">Returned</th><th scope="col">Error</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+      <section class="h-panel" aria-labelledby="rec-h">
+        <h2 class="tl-h5" id="rec-h">Learner record</h2>
+        <div class="h-table-wrap" tabindex="0" role="region" aria-labelledby="rec-h">
+          <table class="h-table" id="record"><caption class="tl-visually-hidden">Current values in the LMS</caption><thead><tr><th scope="col">Element</th><th scope="col">Value</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <script src="lms.js"></script>
+  <script src="harness.js"></script>
+</body>
+</html>

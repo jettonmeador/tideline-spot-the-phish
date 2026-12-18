@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spot the phish</title>
+  <meta name="description" content="A 10-minute phishing awareness module from Tideline Learning Studio.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="assets/module.css">
+</head>
+<body class="tl-base">
+  <a class="tl-skip" href="#main">Skip to content</a>
+
+  <header class="course-bar">
+    <div class="course-bar__inner">
+      <p class="course-bar__brand">
+        <img src="assets/logo/tideline-mark.svg" alt="" width="28" height="28">
+        <span class="course-bar__title">Spot the phish</span>
+      </p>
+      <nav class="course-bar__nav" aria-label="Module parts">
+        <ol class="parts" id="parts"></ol>
+      </nav>
+      <div class="course-bar__actions" id="course-actions"></div>
+    </div>
+    <div class="progress">
+      <div class="progress__track" aria-hidden="true"><span class="progress__bar" id="progress-bar"></span></div>
+      <p class="tl-visually-hidden" id="progress-text"></p>
+    </div>
+  </header>
+
+  <div class="preview-banner" id="preview-banner" hidden>
+    <div class="preview-banner__inner">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      <p><strong>Preview mode.</strong> This copy isn't connected to a learning system, so no score is recorded. Your place is saved in this browser only.</p>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <noscript><div class="wrap"><p class="tl-body">This module needs JavaScript. Please turn it on, or open the module from your learning system.</p></div></noscript>
+  </main>
+
+  <footer class="course-foot">
+    <img src="assets/logo/tideline-wordmark.svg" alt="Tideline Learning Studio" height="20">
+    <p class="tl-caption">Harborview Credit Union and every email address in this module are fictional.</p>
+  </footer>
+
+  <div id="announcer" class="tl-visually-hidden" aria-live="polite"></div>
+
+  <dialog class="dialog" id="restart-dialog" aria-labelledby="restart-title">
+    <form method="dialog">
+      <h2 class="tl-h4" id="restart-title">Start over?</h2>
+      <p class="tl-body">This clears your progress in this preview and takes you back to the beginning.</p>
+      <div class="tl-btn-group">
+        <button class="tl-btn tl-btn--primary" value="restart">Start over</button>
+        <button class="tl-btn tl-btn--secondary" value="cancel">Keep my progress</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/content.js"></script>
+  <script src="assets/illustrations.js"></script>
+  <script src="assets/scorm.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
