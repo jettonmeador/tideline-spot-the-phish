@@ -8,7 +8,8 @@
     "check": "node scripts/check-a11y.cjs",
     "test": "node tests/run-all.cjs",
     "serve": "node scripts/serve.cjs",
-    "screenshots": "node scripts/screenshots.cjs"
+    "screenshots": "node scripts/screenshots.cjs",
+    "share-image": "node scripts/share-image.cjs"
   },
   "devDependencies": {
     "axe-core": "^4.10.0",

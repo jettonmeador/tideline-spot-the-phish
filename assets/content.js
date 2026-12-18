@@ -9,7 +9,7 @@
 
   const parts = [
     { id: "story", n: 1, title: "Why phishing works", short: "The story", minutes: 2 },
-    { id: "tells", n: 2, title: "The five tells", short: "Five tells", minutes: 3 },
+    { id: "tells", n: 2, title: "The five tells", short: "Five tells", minutes: 2 },
     { id: "inbox", n: 3, title: "Practice inbox", short: "Practice", minutes: 4 },
     { id: "check", n: 4, title: "Knowledge check", short: "Check", minutes: 2 },
   ];
@@ -113,7 +113,8 @@
       lead: "The words you see aren't always where a link goes. The text can show a Harborview address while the link leads somewhere else.",
       example: "link",
       check: "Before you click, rest your mouse on the link, or press and hold it on a phone. Read the real address that appears.",
-      phone: "Try it now: rest your pointer on the link above, or press and hold it.",
+      phone: "Try it now: rest your pointer on the link above, or move to it with the Tab key.",
+      phoneTouch: "Try it now: press and hold the link above.",
     },
     {
       id: "attachment",

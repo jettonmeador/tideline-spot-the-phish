@@ -17,6 +17,8 @@
   const TELLS_N = S.tells.length + 1; // five tells and a recap
   const Q_N = S.questions.length;
   const LETTERS = ["a", "b", "c", "d", "e", "f"];
+  /* Touch screens get "press and hold"; mouse users get "rest your pointer". */
+  const touch = () => window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches;
   const TELL_LABEL = { sender: "Sender address", urgency: "Pressure to act now", link: "Link doesn't match", attachment: "Unexpected attachment", request: "Login or payment request" };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -49,17 +51,35 @@
 
   function put(key, value) {
     value = String(value);
-    if (sent[key] === value) return;
+    if (sent[key] === value) return true;
     if (Scorm.set(key, value)) {
       sent[key] = value;
       needCommit = true;
+      return true;
     }
+    return false;
+  }
+
+  /* If the LMS stops accepting saves (often a timed-out session after the
+     learner steps away), say so plainly and keep retrying quietly. */
+  const RETRY_MS = 10000;
+  let saveProblem = false;
+  function setSaveProblem(on) {
+    if (on === saveProblem) return;
+    saveProblem = on;
+    const el = document.getElementById("save-warning");
+    if (!el) return;
+    el.hidden = !on;
+    el.innerHTML = on
+      ? `<div class="save-warning__inner">${icon("cross")}<p><strong>Your progress isn't saving right now.</strong> Your learning system may have timed out. Choose Save and exit, then open the module again. You'll pick up from your last saved point.</p></div>`
+      : "";
+    if (!on) announce("Your progress is saving again.");
   }
 
   /* Record progress. urgent: send and commit now (an answer, a finished part,
      the score). Otherwise: send and commit together within BATCH_MS. */
   function save({ urgent = false } = {}) {
-    if (qa || exited) return;
+    if (qa || exited || !tracking) return; // review and browse modes leave the record alone
     if (urgent) return flush();
     if (!batchTimer) batchTimer = setTimeout(flush, BATCH_MS);
   }
@@ -67,13 +87,16 @@
   function flush({ commit = true } = {}) {
     clearTimeout(batchTimer);
     batchTimer = null;
-    if (qa || exited) return;
-    put("cmi.core.lesson_location", lessonLocation());
-    put("cmi.suspend_data", Bookmark.encode(state, EMAIL_IDS, Q_N));
+    if (qa || exited || !tracking) return; // review and browse modes leave the record alone
+    let ok = put("cmi.core.lesson_location", lessonLocation());
+    ok = put("cmi.suspend_data", Bookmark.encode(state, EMAIL_IDS, Q_N)) && ok;
     if (commit && needCommit) {
-      Scorm.commit();
-      needCommit = false;
+      if (Scorm.commit()) needCommit = false;
+      else ok = false;
     }
+    if (Scorm.mode !== "lms") return;
+    setSaveProblem(!ok);
+    if (!ok && !batchTimer) batchTimer = setTimeout(flush, RETRY_MS);
   }
 
   /* Returns "resumed", "recovered" (bookmark damaged, rebuilt from the
@@ -151,7 +174,7 @@
   }
 
   function unlocked(partId) {
-    if (!partId) return true;
+    if (!partId || !tracking) return true; // review and browse modes open every part
     const i = S.parts.findIndex((p) => p.id === partId);
     return i <= 0 || state.done.includes(S.parts[i - 1].id);
   }
@@ -248,6 +271,16 @@
     </div>`;
   }
 
+  /* "Rivera, Sam" -> "Sam"; "SAM RIVERA" -> "Sam". No greeting for IDs,
+     email addresses or anything that doesn't look like a name. */
+  function greetingName(raw) {
+    const name = String(raw || "").trim();
+    if (!name || /[@\d_]/.test(name)) return "";
+    const part = (name.includes(",") ? name.split(",")[1] : name).trim().split(/\s+/)[0] || "";
+    if (!/^\p{L}[\p{L}'’.-]*$/u.test(part) || part.length < 2 || part.length > 30) return "";
+    return part === part.toUpperCase() ? part.charAt(0) + part.slice(1).toLowerCase() : part;
+  }
+
   function overline(partId) {
     const p = S.parts.find((x) => x.id === partId);
     return `<p class="tl-overline">Part ${p.n} · ${esc(p.title)}</p>`;
@@ -260,23 +293,23 @@
       <div class="split">
         <div class="split__text">
           <p class="tl-overline">Security awareness</p>
-          <h1 class="tl-display" id="h-welcome" tabindex="-1">Spot the <em>phish</em></h1>
+          <h1 class="tl-display" id="h-welcome" tabindex="-1">Spot the <em>Phish</em></h1>
           <p class="tl-lede">${firstName ? `Hi ${esc(firstName)}. ` : ""}Most cyberattacks start with an email. In about ten minutes you'll learn how to spot one, and what to do when you do.</p>
           <dl class="facts">
             <div><dt>Time</dt><dd>About 10 minutes</dd></div>
             <div><dt>Parts</dt><dd>4, in order</dd></div>
             <div><dt>To pass</dt><dd>${mastery}% on the check</dd></div>
           </dl>
+          <div class="tl-btn-group welcome-start">
+            <button type="button" class="tl-btn tl-btn--primary" data-action="start">${resume ? "Continue where you left off" : "Start the module"}${icon("next")}</button>
+          </div>
+          <p class="tl-small">Your place is saved as you go, so you can stop and come back. It works on a phone too.</p>
           <h2 class="welcome-h">By the end, you'll be able to</h2>
           <ul class="goals">${S.goals.map((g) => `<li>${icon("check")}<span>${esc(g)}</span></li>`).join("")}</ul>
           <h2 class="welcome-h">What's inside</h2>
           <ol class="part-list">
             ${S.parts.map((p) => `<li><span class="part-list__n" aria-hidden="true">${p.n}</span><span class="part-list__title">${esc(p.title)}</span><span class="part-list__min">${p.minutes} min</span></li>`).join("")}
           </ol>
-          <p class="tl-small">Your place is saved as you go, so you can stop and come back. It works on a phone too.</p>
-          <div class="tl-btn-group">
-            <button type="button" class="tl-btn tl-btn--primary" data-action="start">${resume ? "Continue where you left off" : "Start the module"}${icon("next")}</button>
-          </div>
         </div>
         <div class="split__art">${scenes.welcome()}</div>
       </div>
@@ -362,7 +395,7 @@
             <h1 class="tl-h2" id="h-tell" tabindex="-1">${esc(t.name)}</h1>
             <p class="tl-body">${esc(t.lead)}</p>
             <div class="tl-callout tl-callout--note">${icon("check")}<p class="tl-callout__title">What to do</p><p class="tl-callout__body">${esc(t.check)}</p></div>
-            ${t.phone ? `<p class="tl-small tell__phone">${esc(t.phone)}</p>` : ""}
+            ${t.phone ? `<p class="tl-small tell__phone">${esc(touch() ? t.phoneTouch : t.phone)}</p>` : ""}
           </div>
           <div class="tell__example">
             <p class="example-label">Example</p>
@@ -516,7 +549,7 @@
           <div>
             ${overline("inbox")}
             <h1 class="tl-h2" id="h-inbox" tabindex="-1">Sort Harborview's <em>inbox</em></h1>
-            <p class="tl-body">You work at Harborview Credit Union. Open each email and look for the tells. Check the sender, and rest your pointer on links (or press and hold on a phone) before you decide.</p>
+            <p class="tl-body">You work at Harborview Credit Union. Open each email and look for the tells. ${touch() ? "Tap the sender's name to see the address, and press and hold a link to see where it really goes." : "Check the sender's address, and rest your pointer on a link to see where it really goes."} Then decide.</p>
           </div>
           <p class="inbox-score" id="inbox-score"><span class="inbox-score__n">${c.sorted}<span class="inbox-score__of">/${c.total}</span></span><span class="inbox-score__label">emails sorted${c.sorted ? `, ${c.correct} correct` : ""}</span></p>
         </div>
@@ -603,7 +636,7 @@
     const answered = state.q.some((a) => a != null);
     const card = S.card;
     const cardHtml = `<section class="print-card" aria-labelledby="card-h">
-          <p class="print-card__brand">Harborview Credit Union · Spot the phish</p>
+          <p class="print-card__brand">Harborview Credit Union · Spot the Phish</p>
           <h2 class="print-card__title" id="card-h">${esc(card.title)}</h2>
           <ol class="print-card__steps">${card.steps.map((st, i) => `<li><span class="print-card__n" aria-hidden="true">${i + 1}</span><span><strong>${esc(st.name)}.</strong> ${esc(st.text)}</span></li>`).join("")}</ol>
           <p class="print-card__clicked">${icon("info")}<span>${esc(card.clicked)}</span></p>
@@ -665,7 +698,7 @@
     const main = mainEl();
     main.innerHTML = (notice ? `<div class="wrap wrap--notice"><div class="tl-callout tl-callout--note notice" role="status">${icon("restart")}<p class="tl-callout__title">${esc(notice.title)}</p><p class="tl-callout__body">${esc(notice.body)}</p></div></div>` : "") + screenFor(state.at);
     main.dataset.screen = partOf(state.at) || "welcome";
-    document.title = `${titleFor(state.at)} · Spot the phish`;
+    document.title = `${titleFor(state.at)} · Spot the Phish`;
     if (focus === "heading") {
       const h = $("h1[tabindex]", main);
       if (h) h.focus({ preventScroll: true });
@@ -1042,7 +1075,7 @@
     if (Number.isFinite(ms) && ms > 0 && ms <= 100) mastery = ms;
 
     const name = Scorm.get("cmi.core.student_name");
-    if (name) learner = (name.includes(",") ? name.split(",")[1] : name.split(" ")[0]).trim();
+    learner = greetingName(name);
 
     const mode = Scorm.get("cmi.core.lesson_mode");
     tracking = !(mode === "review" || mode === "browse");
@@ -1055,6 +1088,11 @@
     lmsInteractions = parseInt(Scorm.get("cmi.interactions._count"), 10) || 0;
 
     if (Scorm.mode === "preview") $("#preview-banner").hidden = false;
+    else if (!tracking) {
+      const b = $("#preview-banner");
+      $("p", b).innerHTML = `<strong>${mode === "browse" ? "Browse" : "Review"} mode.</strong> Every part is open, and nothing you do here changes your record.`;
+      b.hidden = false;
+    }
     $("#course-actions").innerHTML =
       Scorm.mode === "lms"
         ? `<button type="button" class="tl-btn tl-btn--secondary tl-btn--sm" data-action="exit">${icon("exit")}<span class="course-bar__action-label">Save and exit</span></button>`

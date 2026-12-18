@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spot the phish: guide for training managers</title>
-  <meta name="description" content="How to assign Spot the phish, what your LMS records, how to read the results, and a 5-minute team huddle script.">
+  <title>Spot the Phish: guide for training managers</title>
+  <meta name="description" content="How to assign Spot the Phish, what your LMS records, how to read the results, and a 5-minute team huddle script.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="components.css">
@@ -24,7 +25,7 @@
     <div class="mg-wrap">
       <section class="mg-hero" aria-labelledby="h-top">
         <p class="tl-overline">Guide for training managers</p>
-        <h1 class="tl-h1" id="h-top">Spot the <em>phish</em></h1>
+        <h1 class="tl-h1" id="h-top">Spot the <em>Phish</em></h1>
         <p class="tl-lede">A 10-minute phishing awareness module for front-line staff. This guide shows you how to assign it, what your learning system records, how to read the results, and how to run a 5-minute team huddle afterwards.</p>
         <dl class="mg-facts">
           <div><dt>Time</dt><dd>About 10 minutes</dd></div>
@@ -35,23 +36,55 @@
         <nav class="mg-toc" aria-labelledby="h-toc">
           <h2 id="h-toc">In this guide</h2>
           <ol>
+            <li><a href="#before">Check it before you assign it</a></li>
             <li><a href="#assign">Assign the module</a></li>
             <li><a href="#records">What your LMS records</a></li>
             <li><a href="#results">Read the results</a></li>
             <li><a href="#huddle">Run a 5-minute team huddle</a></li>
             <li><a href="#help">If something goes wrong</a></li>
+            <li><a href="#about">Accessibility and privacy</a></li>
           </ol>
         </nav>
       </section>
 
-      <section class="mg-section" id="assign" aria-labelledby="h-assign">
+      <section class="mg-section" id="before" aria-labelledby="h-before">
         <p class="tl-overline">Step 1</p>
+        <h2 class="tl-h2" id="h-before">Check it before you assign it</h2>
+        <p>Ten minutes now saves forty confused emails later. In the online preview, each part opens directly, so you don't have to work through it in order. Nothing is recorded in the preview.</p>
+        <ul>
+          <li><a href="index.html?screen=welcome">Opening screen</a></li>
+          <li><a href="index.html?screen=story-1">Part 1: why phishing works</a></li>
+          <li><a href="index.html?screen=tells-1">Part 2: the five tells</a></li>
+          <li><a href="index.html?screen=inbox">Part 3: the practice inbox</a></li>
+          <li><a href="index.html?screen=check-1">Part 4: the knowledge check</a></li>
+          <li><a href="index.html?screen=results&amp;quiz=1,2,3,0,1,3">The finished screen and printable card</a></li>
+        </ul>
+
+        <h3 class="tl-h4">Things to check against your workplace</h3>
+        <ul>
+          <li><strong>The help desk number.</strong> The module and its printed card say to call the IT Service Desk at extension 4400. That number is part of the fictional Harborview story. If your number is different, tell your team in the huddle, or ask your e-learning team to change it in <code>assets/content.js</code> and rebuild the package.</li>
+          <li><strong>The report button.</strong> The module says "select Report phishing in your mail app". Check what the button is called in your mail app, on a computer and on a phone, so you can show your team.</li>
+          <li><strong>Who it's for.</strong> It's written for front-line staff, in plain words. It assumes no technical knowledge.</li>
+        </ul>
+
+        <h3 class="tl-h4">Then try it in your LMS</h3>
+        <ol>
+          <li>Upload the package (see step 2) and assign it only to yourself.</li>
+          <li>Do part 1, close the window, and open it again. You should come back to the same screen with a "Welcome back" note.</li>
+          <li>Finish it on your phone as well as on a computer.</li>
+          <li>Check that your LMS report shows passed or failed and a score. Then assign it to your team.</li>
+        </ol>
+        <p>If your LMS offers a <strong>review</strong> or <strong>browse</strong> launch, use it to look around later: every part is open and nothing is recorded.</p>
+      </section>
+
+      <section class="mg-section" id="assign" aria-labelledby="h-assign">
+        <p class="tl-overline">Step 2</p>
         <h2 class="tl-h2" id="h-assign">Assign the module</h2>
         <p>Your learner sees four parts in order: a short story about why phishing works, the five tells, a practice inbox with eight emails, and a six-question check. Their place is saved as they go, so they can stop and come back.</p>
 
         <h3 class="tl-h4">Upload it</h3>
         <ol>
-          <li>Download <code>spot-the-phish-scorm12.<wbr>zip</code>. Don't unzip it.</li>
+          <li><a href="dist/spot-the-phish-scorm12.zip" download>Download <code>spot-the-phish-scorm12.<wbr>zip</code></a> (about 460 KB). Don't unzip it.</li>
           <li>In your LMS, add a new course or activity and choose <strong>SCORM package</strong> (sometimes called "SCORM 1.2" or "e-learning package").</li>
           <li>Upload the zip. The LMS reads the course title and the 80% pass mark from it.</li>
           <li>Launch it once yourself before you assign it. Go through a part, close it, open it again, and check that it takes you back to the same place.</li>
@@ -75,7 +108,7 @@
         <h3 class="tl-h4">Tell your team</h3>
         <p>A short, friendly note works best. You can copy this one:</p>
         <div class="mg-say">
-          <p>"Please do <strong>Spot the phish</strong> by [date]. It takes about 10 minutes and works on a phone. You'll practice on a pretend inbox, so nothing you click is real. Your place is saved, so you can stop and finish later. If you get stuck, ask me."</p>
+          <p>"Please do <strong>Spot the Phish</strong> by [date]. It takes about 10 minutes and works on a phone. You'll practice on a pretend inbox, so nothing you click is real. Your place is saved, so you can stop and finish later. If you get stuck, ask me."</p>
         </div>
 
         <div class="tl-callout tl-callout--note">
@@ -86,7 +119,7 @@
       </section>
 
       <section class="mg-section" id="records" aria-labelledby="h-records">
-        <p class="tl-overline">Step 2</p>
+        <p class="tl-overline">Step 3</p>
         <h2 class="tl-h2" id="h-records">What your LMS records</h2>
         <p>The module sends a few standard SCORM 1.2 values. Your LMS may show them with friendlier names; the table gives both.</p>
         <div class="mg-table-wrap" tabindex="0" role="region" aria-labelledby="cap-records">
@@ -106,7 +139,7 @@
       </section>
 
       <section class="mg-section" id="results" aria-labelledby="h-results">
-        <p class="tl-overline">Step 3</p>
+        <p class="tl-overline">Step 4</p>
         <h2 class="tl-h2" id="h-results">Read the results</h2>
 
         <h3 class="tl-h4">Start with status</h3>
@@ -123,6 +156,7 @@
           </table>
         </div>
         <p>A score is a snapshot, not a grade on the person. Someone who fails and then passes on the retake learned something.</p>
+        <p>The check is built for learning, not as an exam. After each question, learners see whether they were right and why, so a retake mostly shows that they took the feedback in. If you need a formal test, use it alongside this module, not instead of the huddle.</p>
 
         <h3 class="tl-h4">Then look for patterns</h3>
         <p>Most LMSs have an interaction or question report. Each row has an ID like <code>inbox_e3</code> or <code>check_q5</code>, the learner's response, and <strong>correct</strong> or <strong>wrong</strong>. In the practice inbox, the response <code>t</code> means they reported it as phishing and <code>f</code> means they marked it safe. In the check, the response is the letter they chose.</p>
@@ -168,7 +202,7 @@
       </section>
 
       <section class="mg-section" id="huddle" aria-labelledby="h-huddle">
-        <p class="tl-overline">Step 4</p>
+        <p class="tl-overline">Step 5</p>
         <h2 class="tl-h2" id="h-huddle">Run a 5-minute team huddle</h2>
         <p>Run it at the start of a shift, within a week of the due date. Standing is fine. You need no slides: just this page, or the printed card from the end of the module.</p>
 
@@ -177,7 +211,7 @@
             <p class="mg-script__time">0:00<small>30 seconds</small></p>
             <div>
               <h3 class="tl-h5">Open</h3>
-              <div class="mg-say"><p>"Thanks for doing Spot the phish. Five minutes on one thing: what to do when an email feels off."</p></div>
+              <div class="mg-say"><p>"Thanks for doing Spot the Phish. Five minutes on one thing: what to do when an email feels off."</p></div>
             </div>
           </li>
           <li>
@@ -228,7 +262,7 @@
       </section>
 
       <section class="mg-section" id="help" aria-labelledby="h-help">
-        <p class="tl-overline">Step 5</p>
+        <p class="tl-overline">Step 6</p>
         <h2 class="tl-h2" id="h-help">If something goes wrong</h2>
         <div class="mg-table-wrap" tabindex="0" role="region" aria-labelledby="cap-help">
           <table class="mg-table" role="table">
@@ -243,13 +277,33 @@
           </table>
         </div>
       </section>
+
+      <section class="mg-section" id="about" aria-labelledby="h-about">
+        <p class="tl-overline">Good to know</p>
+        <h2 class="tl-h2" id="h-about">Accessibility and privacy</h2>
+        <h3 class="tl-h4">Built for everyone on your team</h3>
+        <ul>
+          <li>Checked against WCAG 2.2 level AA, on a computer and on a phone.</li>
+          <li>Works with a keyboard alone, and is built to work with screen readers. Every picture that carries meaning has a text description.</li>
+          <li>Right and wrong answers are shown with words and an icon, never by color alone.</li>
+          <li>Respects the "reduce motion" setting, and works when the text is zoomed to 200%.</li>
+          <li>Plain words, short sentences, and about a grade 7 to 8 reading level.</li>
+        </ul>
+        <h3 class="tl-h4">Nothing leaves your LMS</h3>
+        <ul>
+          <li>The package has no tracking, no ads, and no analytics. It doesn't load anything from the internet: its fonts and pictures are inside the zip.</li>
+          <li>It only talks to your LMS, through the standard SCORM connection.</li>
+          <li>The practice emails are pretend. Their links can't be opened, and the addresses use test domains that don't exist.</li>
+        </ul>
+        <p>This guide is for Spot the Phish version 1.0. The version is shown at the bottom of every screen of the module.</p>
+      </section>
     </div>
   </main>
 
   <footer class="mg-foot">
     <div class="mg-wrap">
       <img src="assets/logo/tideline-wordmark.svg" alt="" width="118" height="22">
-      <p>Spot the phish, a Tideline Learning Studio module. Harborview Credit Union and every email address in the module are fictional.</p>
+      <p>Spot the Phish, a Tideline Learning Studio module. Harborview Credit Union and every email address in the module are fictional.</p>
     </div>
   </footer>
 </body>

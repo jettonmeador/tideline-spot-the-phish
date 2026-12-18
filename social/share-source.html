@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Share image source · Spot the Phish</title>
+  <!-- Source for social/share.png (1200 x 630). Rebuild with: npm run share-image -->
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+  <link rel="stylesheet" href="../assets/module.css">
+  <style>
+    html, body { margin: 0; }
+    .card { width: 1200px; height: 630px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); align-items: center; padding: var(--space-16); background: var(--color-bg); border-bottom: var(--border-accent); }
+    .card h1 { font-size: var(--text-5xl); margin: var(--space-4) 0 var(--space-5); }
+    .card .tl-lede { margin: 0 0 var(--space-8); }
+    .card img { height: 36px; width: auto; display: block; }
+  </style>
+</head>
+<body class="tl-base">
+  <div class="card">
+    <div>
+      <p class="tl-overline">Security awareness · 10 minutes</p>
+      <h1 class="tl-display">Spot the <em>Phish</em></h1>
+      <p class="tl-lede">Learn the five tells, practice on a pretend inbox, and know what to do when you spot one.</p>
+      <img src="../assets/logo/tideline-wordmark.svg" alt="Tideline Learning Studio">
+    </div>
+    <div id="art"></div>
+  </div>
+  <script>window.STP = {};</script>
+  <script src="../assets/illustrations.js"></script>
+  <script>document.getElementById("art").innerHTML = window.STP.scenes.hook();</script>
+</body>
+</html>

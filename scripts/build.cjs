@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Builds the SCORM 1.2 upload package.
-   1. Collects the module's files (index.html, the brand CSS, assets/).
+   1. Collects the module's files (index.html, the brand CSS, assets/),
+      leaving out preview-only markup (see forPackage below).
    2. Writes imsmanifest.xml listing every one of them.
    3. Zips them with the manifest at the root: dist/spot-the-phish-scorm12.zip
    The zip is deterministic (fixed timestamps, sorted entries), so rebuilding
@@ -19,7 +20,10 @@ function walk(rel) {
   if (fs.statSync(abs).isDirectory()) return fs.readdirSync(abs).flatMap((n) => walk(path.posix.join(rel, n)));
   return [rel];
 }
-const files = INCLUDE.flatMap(walk).filter((f) => !/(^|\/)\./.test(f)).sort();
+const candidates = INCLUDE.flatMap(walk).filter((f) => !/(^|\/)\./.test(f)).sort();
+/* Logos ship only if the module uses them (the kit's folder has four). */
+const shippedText = candidates.filter((f) => /\.(html|css|js)$/.test(f)).map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+const files = candidates.filter((f) => !f.startsWith("assets/logo/") || shippedText.includes(path.posix.basename(f)));
 
 const xmlEsc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const manifest = `<?xml version="1.0" encoding="UTF-8"?>
@@ -106,7 +110,9 @@ function zip(entries) {
   return Buffer.concat([...locals, cd, end]);
 }
 
-const entries = [{ name: "imsmanifest.xml", data: Buffer.from(manifest) }, ...files.map((f) => ({ name: f, data: fs.readFileSync(path.join(ROOT, f)) }))];
+const { forPackage } = require("./package-filter.cjs");
+
+const entries = [{ name: "imsmanifest.xml", data: Buffer.from(manifest) }, ...files.map((f) => ({ name: f, data: forPackage(f, fs.readFileSync(path.join(ROOT, f))) }))];
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, zip(entries));
 console.log(`Wrote imsmanifest.xml and ${path.relative(ROOT, OUT)} (${entries.length} files, ${(fs.statSync(OUT).size / 1024).toFixed(1)} KB)`);

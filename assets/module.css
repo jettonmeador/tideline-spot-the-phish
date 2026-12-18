@@ -76,6 +76,14 @@ h1[tabindex="-1"]:focus-visible, h2[tabindex="-1"]:focus-visible, p[tabindex="-1
 }
 .preview-banner__inner p { margin: 0; }
 
+.save-warning { background: var(--color-error-bg); border-top: var(--border-hairline); }
+.save-warning__inner {
+  max-width: var(--container-wide); margin: 0 auto; padding: var(--space-3) var(--space-8);
+  display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--color-text);
+}
+.save-warning__inner .ico { color: var(--color-error); flex: none; margin-top: 2px; }
+.save-warning__inner p { margin: 0; }
+
 .course-foot {
   border-top: var(--border-hairline); padding: var(--space-6) var(--space-8);
   display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; justify-content: space-between;
@@ -83,6 +91,11 @@ h1[tabindex="-1"]:focus-visible, h2[tabindex="-1"]:focus-visible, p[tabindex="-1
 }
 .course-foot img { height: var(--icon-md); width: auto; display: block; }
 .course-foot p { margin: 0; }
+.course-foot__brand { display: flex; align-items: flex-start; gap: var(--space-3); }
+.course-foot__brand img { flex: none; }
+.course-foot__links { flex-basis: 100%; }
+.course-foot__links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
+.course-foot__links a { display: inline-flex; align-items: center; min-height: var(--tap-target); font-size: var(--text-sm); color: var(--color-link); }
 
 @media (max-width: 60rem) {
   .parts__label { display: none; }
@@ -101,7 +114,7 @@ h1[tabindex="-1"]:focus-visible, h2[tabindex="-1"]:focus-visible, p[tabindex="-1
   .parts__n { width: var(--icon-md); height: var(--icon-md); }
   .course-bar__action-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .course-bar__actions .tl-btn { padding: 0; width: var(--tap-target); }
-  .preview-banner__inner, .course-foot { padding-inline: var(--space-4); }
+  .preview-banner__inner, .save-warning__inner, .course-foot { padding-inline: var(--space-4); }
   .wrap { padding: var(--space-6) var(--space-4) var(--space-12); }
 }
 @media (max-width: 22rem) {
@@ -442,7 +455,7 @@ button.attach:hover { border-color: var(--color-text); }
 /* Long addresses in questions and feedback must wrap on phones */
 .tl-quiz__question, .tl-quiz__text, .tl-quiz__feedback, .review__q, .review__a, .verdict, .reader__body { overflow-wrap: anywhere; }
 @media (max-width: 40rem) {
-  .tl-quiz__question { font-size: var(--text-lg); }
+  .tl-quiz__question { font-family: var(--font-body); font-size: var(--text-md); font-weight: var(--weight-semibold); letter-spacing: 0; }
   .tl-quiz__option { flex-wrap: wrap; }
   .tl-quiz__option .tl-quiz__status { flex-basis: 100%; padding-left: calc(var(--icon-md) + var(--space-4) + 1.1em + var(--space-4)); }
 }
@@ -460,6 +473,12 @@ button.attach:hover { border-color: var(--color-text); }
 .screen--welcome .split { align-items: start; }
 .screen--welcome .split__art { position: sticky; top: var(--space-24); }
 @media (max-width: 56rem) { .screen--welcome .split__art { position: static; } }
+/* Small phones: keep the Start button on the first screen */
+@media (max-width: 40rem) {
+  .screen--welcome .tl-lede { font-size: var(--text-base); margin-bottom: var(--space-4); }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-5); padding: var(--space-3) 0; }
+  .facts dd { font-size: var(--text-base); }
+}
 
 /* ---------- Finished screen and the printable card ------------------------ */
 .card-h { margin-top: var(--space-10); margin-bottom: var(--space-2); }

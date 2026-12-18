@@ -3,7 +3,7 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 
-const SUITES = ["bookmark.test.cjs", "scorm.test.cjs", "quirks.test.cjs", "scorm-again.test.cjs"];
+const SUITES = ["bookmark.test.cjs", "package.test.cjs", "scorm.test.cjs", "quirks.test.cjs", "scorm-again.test.cjs", "edge.test.cjs"];
 const failed = [];
 for (const s of SUITES) {
   console.log(`\n=== ${s} ===`);

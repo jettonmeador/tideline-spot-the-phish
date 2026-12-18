@@ -100,8 +100,10 @@
     LMS.quirks.damageNext = $("#q-damage").checked;
   }
 
+  let endTimer = null;
   function launch() {
     if (open) return;
+    clearTimeout(endTimer); // a quick relaunch must not be hidden by the last close
     readOptions();
     LMS.prepareLaunch();
     $("#q-damage").checked = LMS.quirks.damageNext;
@@ -158,7 +160,7 @@
     }
     frame.src = "about:blank"; // unloads the course: it should call LMSFinish
     open = false;
-    setTimeout(ended, 50);
+    endTimer = setTimeout(ended, 50);
     renderAll();
   }
 

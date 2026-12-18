@@ -3,8 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spot the phish</title>
+  <title>Spot the Phish</title>
   <meta name="description" content="A 10-minute phishing awareness module from Tideline Learning Studio.">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- preview-only: removed from the SCORM package by scripts/build.cjs -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tideline Learning Studio">
+  <meta property="og:title" content="Spot the Phish: a 10-minute phishing awareness module">
+  <meta property="og:description" content="Learn the five tells of a phishing email, practice on a pretend inbox, and know what to do when you spot one. A preview from Tideline Learning Studio.">
+  <meta property="og:url" content="https://jettonmeador.github.io/tideline-spot-the-phish/">
+  <meta property="og:image" content="https://jettonmeador.github.io/tideline-spot-the-phish/social/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Spot the Phish by Tideline Learning Studio: a person in a small boat fishing an email envelope out of a teal sea.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /preview-only -->
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="components.css">
@@ -17,7 +30,7 @@
     <div class="course-bar__inner">
       <p class="course-bar__brand">
         <img src="assets/logo/tideline-mark.svg" alt="" width="28" height="28">
-        <span class="course-bar__title">Spot the phish</span>
+        <span class="course-bar__title">Spot the Phish</span>
       </p>
       <nav class="course-bar__nav" aria-label="Module parts">
         <ol class="parts" id="parts"></ol>
@@ -32,12 +45,13 @@
         <p class="meter__text" id="meter-text" aria-hidden="true">0%</p>
       </div>
     </div>
+    <div class="save-warning" id="save-warning" role="alert" hidden></div>
   </header>
 
   <div class="preview-banner" id="preview-banner" hidden>
     <div class="preview-banner__inner">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-      <p><strong>Preview mode.</strong> This copy isn't connected to a learning system, so no score is recorded. Your place is saved in this browser only.</p>
+      <p><strong>Preview mode.</strong> No score is recorded. Your place is saved in this browser only.</p>
     </div>
   </div>
 
@@ -46,8 +60,19 @@
   </main>
 
   <footer class="course-foot">
-    <img src="assets/logo/tideline-wordmark.svg" alt="Tideline Learning Studio" height="20">
+    <div class="course-foot__brand">
+      <img src="assets/logo/tideline-mark.svg" alt="" width="20" height="20">
+      <p class="tl-caption">Spot the Phish, made by Tideline Learning Studio. Version 1.0.</p>
+    </div>
     <p class="tl-caption">Harborview Credit Union and every email address in this module are fictional.</p>
+    <!-- preview-only -->
+    <nav class="course-foot__links" aria-label="About this module">
+      <ul>
+        <li><a href="manager.html">Guide for training managers</a></li>
+        <li><a href="dist/spot-the-phish-scorm12.zip" download>Download the SCORM package (zip)</a></li>
+      </ul>
+    </nav>
+    <!-- /preview-only -->
   </footer>
 
   <div id="announcer" class="tl-visually-hidden" aria-live="polite"></div>

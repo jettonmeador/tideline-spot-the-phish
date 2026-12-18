@@ -105,6 +105,8 @@ with `tokens.css` and `components.css`.
 - Copied from `tideline-brand-kit` (main). The kit's check script is
   `scripts/check-a11y.cjs`; its `PAGES` list here covers every module screen
   (through preview-mode review links), the SCORM harness, and `manager.html`.
+- The course name is "Spot the Phish" (a proper name, so capitalized)
+  everywhere: LMS catalogue, header, guide.
 - Tokens added in `tokens.css`: illustration skin tones and limb width, the
   mock mail app sizes, link-reveal tooltip width, long-press time, callout
   rule width, and the dialog scrim.
@@ -113,5 +115,15 @@ with `tokens.css` and `components.css`.
 - Keep `cmi.suspend_data` under 255 characters: change the bookmark only in
   `assets/bookmark.js`, bump its version prefix, and keep reading older ones.
 - `scorm-again` is a dev dependency for `tests/scorm-again.test.cjs` only.
+- Fonts are self-hosted: `tokens.css` here replaces the kit's Google Fonts
+  `@import` with `@font-face` rules for `assets/fonts/` (Fraunces and Inter,
+  OFL), so the SCORM package makes no outside requests.
+  `tests/package.test.cjs` fails if anything in the zip reaches outside it.
+- Preview-only markup in `index.html` (Open Graph tags, footer links to the
+  manager guide and the zip) sits between `<!-- preview-only -->` and
+  `<!-- /preview-only -->`; `scripts/build.cjs` strips it from the zip.
+- Every HTML page needs `<meta name="robots" content="noindex, nofollow">`;
+  the package test checks all of them.
+- `TEST-PLAN.md` lists the automatic suites and the hand checks.
 - Before calling work done: `npm run build`, `npm test`, `npm run check`,
   and look at `npm run screenshots` at laptop and phone size.
