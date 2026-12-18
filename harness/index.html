@@ -29,7 +29,7 @@
         <iframe id="course" name="course" title="Course window: Spot the phish" hidden></iframe>
         <div class="h-frame__empty" id="frame-empty">
           <p class="tl-h5">The course window is closed.</p>
-          <p class="tl-small">Select Launch course to open it, the way a learner would from an LMS.</p>
+          <p class="tl-small" id="frame-empty-text">Select Launch course to open it, the way a learner would from an LMS.</p>
         </div>
       </div>
     </section>
@@ -41,6 +41,21 @@
           <button type="button" class="tl-btn tl-btn--primary tl-btn--sm" id="launch">Launch course</button>
           <button type="button" class="tl-btn tl-btn--secondary tl-btn--sm" id="close" disabled>Close course window</button>
         </div>
+
+        <fieldset class="h-fieldset" id="launch-mode">
+          <legend class="tl-label">How the LMS opens the course</legend>
+          <label class="h-radio"><input type="radio" name="launch" value="iframe" checked> Embedded frame <span class="tl-hint">(most modern LMSs)</span></label>
+          <label class="h-radio"><input type="radio" name="launch" value="popup"> Popup window <span class="tl-hint">(API found through window.opener)</span></label>
+          <label class="h-radio"><input type="radio" name="launch" value="frameset"> Old frameset <span class="tl-hint">(course two frames below the API)</span></label>
+        </fieldset>
+
+        <fieldset class="h-fieldset" id="quirks">
+          <legend class="tl-label">LMS quirks</legend>
+          <label class="tl-check"><input type="checkbox" id="q-slow"> Slow LMS <span class="tl-hint">(API appears 2 seconds late; every call is slow)</span></label>
+          <label class="tl-check"><input type="checkbox" id="q-limit"> Keeps only 255 characters of suspend_data</label>
+          <label class="tl-check"><input type="checkbox" id="q-damage"> Damage the bookmark before the next launch</label>
+        </fieldset>
+
         <div class="tl-btn-group h-gap">
           <button type="button" class="tl-btn tl-btn--text tl-btn--sm" id="reset">Reset learner record</button>
           <button type="button" class="tl-btn tl-btn--text tl-btn--sm" id="download">Download log (JSON)</button>
@@ -55,7 +70,7 @@
         </div>
         <p class="tl-small" id="log-summary" role="status"></p>
         <div class="h-table-wrap h-table-wrap--log" tabindex="0" role="region" aria-labelledby="log-h">
-          <table class="h-table h-table--log" id="log"><caption class="tl-visually-hidden">Every SCORM API call, newest first</caption><thead><tr><th scope="col">#</th><th scope="col">Call</th><th scope="col">Arguments</th><th scope="col">Returned</th><th scope="col">Error</th></tr></thead><tbody></tbody></table>
+          <table class="h-table h-table--log" id="log"><caption class="tl-visually-hidden">Every SCORM API call, newest first</caption><thead><tr><th scope="col">#</th><th scope="col">Call</th><th scope="col">Element and value</th><th scope="col">Returned</th></tr></thead><tbody></tbody></table>
         </div>
       </section>
       <section class="h-panel" aria-labelledby="rec-h">

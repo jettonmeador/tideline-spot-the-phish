@@ -21,9 +21,20 @@
     }
   }
 
+  const forcePreview = () => /[?&]preview(=1|=true)?(&|$)/.test(window.location.search);
+
+  /* Inside a frame or a popup an LMS is probably there, even if its API is
+     not ready yet. A page opened on its own (GitHub Pages) is a preview. */
+  function launchedByLMS() {
+    try {
+      return window.parent !== window || !!window.opener;
+    } catch (e) {
+      return true;
+    }
+  }
+
   function locateAPI() {
-    const forcePreview = /[?&]preview(=1|=true)?(&|$)/.test(window.location.search);
-    if (forcePreview) return null;
+    if (forcePreview()) return null;
     let api = findAPI(window);
     if (!api) {
       try {
@@ -115,8 +126,17 @@
     started: 0,
     errors: [],
 
-    init() {
-      const lms = locateAPI();
+    /* Finds the LMS. Slow LMSs can add their API after the course has
+       loaded, so inside a frame or popup keep looking for up to waitMs. */
+    async init({ waitMs = 10000, everyMs = 200 } = {}) {
+      let lms = locateAPI();
+      if (!lms && !forcePreview() && launchedByLMS()) {
+        const until = Date.now() + waitMs;
+        while (!lms && Date.now() < until) {
+          await new Promise((r) => setTimeout(r, everyMs));
+          lms = locateAPI();
+        }
+      }
       this.mode = lms ? "lms" : "preview";
       this.api = lms || previewAPI();
       this.started = Date.now();

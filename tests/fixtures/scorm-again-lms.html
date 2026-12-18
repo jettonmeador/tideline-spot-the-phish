@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>scorm-again LMS (test only)</title>
+  <!-- Test fixture: an LMS built on the scorm-again library's SCORM 1.2 API,
+       a second, independent implementation to check the module against.
+       Served from node_modules during tests; never part of the upload zip. -->
+  <script src="/node_modules/scorm-again/dist/scorm12.js"></script>
+  <style>html,body{margin:0;height:100%}iframe{width:100%;height:100%;border:0;display:block}</style>
+</head>
+<body>
+  <iframe id="course" name="course" title="Course"></iframe>
+  <script>
+  (function () {
+    "use strict";
+    const KEY = "tl-scorm-again:record";
+    const FUNCS = ["LMSInitialize", "LMSFinish", "LMSCommit", "LMSGetValue", "LMSSetValue", "LMSGetLastError", "LMSGetErrorString", "LMSGetDiagnostic"];
+    const sa = { log: [], api: null, state: "closed" };
+
+    const load = () => JSON.parse(localStorage.getItem(KEY) || "null");
+
+    /* Rebuild what an LMS would hand back on the next launch. */
+    function initialData(saved) {
+      const v = (saved && saved.values) || {};
+      const interactions = {};
+      Object.keys(v).forEach((k) => {
+        const m = /^cmi\.interactions\.(\d+)\.(.+)$/.exec(k);
+        if (!m) return;
+        const it = (interactions[m[1]] = interactions[m[1]] || { correct_responses: {}, objectives: {} });
+        const cr = /^correct_responses\.(\d+)\.pattern$/.exec(m[2]);
+        if (cr) it.correct_responses[cr[1]] = { pattern: v[k] };
+        else it[m[2]] = v[k];
+      });
+      return {
+        core: {
+          student_id: "learner-0042",
+          student_name: "Rivera, Sam",
+          lesson_status: v["cmi.core.lesson_status"] || "not attempted",
+          entry: !saved ? "ab-initio" : v["cmi.core.exit"] === "suspend" ? "resume" : "",
+          lesson_location: v["cmi.core.lesson_location"] || "",
+          score: { raw: v["cmi.core.score.raw"] || "", min: v["cmi.core.score.min"] || "", max: v["cmi.core.score.max"] || "" },
+          lesson_mode: "normal",
+          credit: "credit",
+        },
+        suspend_data: v["cmi.suspend_data"] || "",
+        student_data: { mastery_score: "80" },
+        interactions,
+      };
+    }
+
+    function launch() {
+      const saved = load();
+      const api = new Scorm12API({ logLevel: 5, autocommit: false });
+      api.loadFromJSON(initialData(saved));
+      sa.api = api;
+      sa.state = "open";
+      const values = Object.assign({}, saved && saved.values);
+      // drop last session's write-only values; they are per session
+      delete values["cmi.core.exit"];
+      delete values["cmi.core.session_time"];
+      const wrapped = {};
+      FUNCS.forEach((fn) => {
+        wrapped[fn] = function (...args) {
+          const ret = api[fn](...args);
+          const quiet = /^LMSGet(LastError|ErrorString|Diagnostic)$/.test(fn);
+          const err = quiet ? "" : String(api.LMSGetLastError());
+          sa.log.push({ fn, args: args.map(String), ret: String(ret), error: err });
+          if (fn === "LMSSetValue" && String(ret) === "true") values[args[0]] = String(args[1]);
+          if (fn === "LMSFinish" && String(ret) === "true") {
+            localStorage.setItem(KEY, JSON.stringify({ values, finishedAt: Date.now() }));
+            sa.state = "finished";
+          }
+          return ret;
+        };
+      });
+      window.API = wrapped;
+      document.getElementById("course").src = "../../index.html";
+    }
+
+    function close() {
+      document.getElementById("course").src = "about:blank";
+    }
+
+    function reset() {
+      localStorage.removeItem(KEY);
+      sa.log = [];
+    }
+
+    window.sa = Object.assign(sa, { launch, close, reset, record: () => load() });
+  })();
+  </script>
+</body>
+</html>

@@ -22,6 +22,8 @@ const SHOTS = [
   ["results-pass", "index.html?screen=results&quiz=1,2,3,0,1,0"],
   ["results-fail", "index.html?screen=results&quiz=1,2,0,0,0,0"],
   ["harness", "harness/index.html"],
+  ["harness-running", "harness/index.html?autolaunch=1", 1500],
+  ["manager", "manager.html"],
 ];
 
 (async () => {
@@ -33,11 +35,11 @@ const SHOTS = [
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: tag === "phone", isMobile: tag === "phone" });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
-    for (const [name, url] of SHOTS) {
+    for (const [name, url, wait = 250] of SHOTS) {
       if (FILTER && !name.includes(FILTER)) continue;
       await page.goto(base + url, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(250);
+      await page.waitForTimeout(wait);
       const file = path.join(OUT, `${tag}-${name}.png`);
       await page.screenshot({ path: file, fullPage: true });
     }

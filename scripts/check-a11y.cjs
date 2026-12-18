@@ -36,6 +36,7 @@ const PAGES = [
   "index.html?screen=results&quiz=1,2,3,0,1,0",
   "index.html?screen=results&quiz=1,2,0,0,0,0",
   "harness/index.html",
+  "manager.html",
 ];
 const WIDTHS = [1280, 390];
 

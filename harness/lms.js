@@ -116,7 +116,19 @@
     return `${String(h).padStart(4, "0")}:${String(m).padStart(2, "0")}:${s}`;
   }
 
+  /* Busy-wait: a slow LMS blocks the course while each call runs. */
+  function stall(ms) {
+    const until = performance.now() + ms;
+    while (performance.now() < until) { /* waiting on the "server" */ }
+  }
+  const SLOW_MS = { LMSInitialize: 400, LMSCommit: 300, LMSFinish: 300, LMSGetValue: 25, LMSSetValue: 25 };
+
   const LMS = {
+    /* Quirks real LMSs have. Set from the harness page or a test.
+       slow: API appears late and every call is slow
+       limit255: keeps only the first 255 characters of cmi.suspend_data
+       damageNext: cuts the stored bookmark short before the next launch */
+    quirks: { slow: false, limit255: false, damageNext: false },
     record: load(),
     log: [],
     state: "not initialized", // not initialized | running | finished
@@ -143,12 +155,28 @@
     },
     /* A new launch: the API starts uninitialized again. */
     prepareLaunch() {
+      const r = this.record;
+      if (this.quirks.damageNext && r.suspend_data) {
+        const before = r.suspend_data.length;
+        r.suspend_data = r.suspend_data.slice(0, Math.ceil(before * 0.6));
+        this.quirks.damageNext = false;
+        this.persist();
+        this.note(`Damaged the stored bookmark: kept ${r.suspend_data.length} of ${before} characters`);
+      }
       this.state = "not initialized";
       this.lastError = "0";
       this.session = { exit: "", session_time: "", launchedAt: Date.now() };
     },
 
+    /* A harness event in the log (not an API call). */
+    note(text) {
+      const entry = { n: this.log.length + 1, at: new Date().toISOString(), fn: "HARNESS", args: [text], ret: "", error: "" };
+      this.log.push(entry);
+      this.emit(entry);
+    },
+
     _call(fn, args, impl) {
+      if (this.quirks.slow && SLOW_MS[fn]) stall(SLOW_MS[fn]);
       let ret;
       try {
         ret = impl();
@@ -314,6 +342,10 @@
         case "cmi.core.score.max": r.score.max = value; break;
         case "cmi.core.exit": this.session.exit = value; break;
         case "cmi.core.session_time": this.session.session_time = value; break;
+        case "cmi.suspend_data":
+          r.suspend_data = this.quirks.limit255 ? value.slice(0, 255) : value;
+          if (this.quirks.limit255 && value.length > 255) this.truncated = (this.truncated || 0) + 1;
+          break;
         default: r[key.replace(/^cmi\.(core\.)?/, "")] = value;
       }
       this._ok();

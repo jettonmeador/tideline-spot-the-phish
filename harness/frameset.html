@@ -1,0 +1,17 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Frameset//EN" "http://www.w3.org/TR/html4/frameset.dtd">
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Old LMS frameset</title>
+  <script>
+    /* An old-style LMS: the API lives on the top frameset, and the course sits
+       two frames down. It hands calls on to the harness's LMS, and only has
+       an API once the harness does (so a slow LMS stays slow here too). */
+    Object.defineProperty(window, "API", { get: function () { return parent.API; } });
+  </script>
+</head>
+<frameset rows="44,*" frameborder="0" border="0">
+  <frame src="frameset-nav.html" name="lmsnav" title="LMS navigation" scrolling="no" noresize>
+  <frame src="frameset-content.html" name="lmscontent" title="Course content">
+</frameset>
+</html>

@@ -58,8 +58,16 @@ h1[tabindex="-1"]:focus-visible, h2[tabindex="-1"]:focus-visible, p[tabindex="-1
 .parts__btn[aria-current="step"] .parts__n { background: var(--color-surface-inverse); color: var(--color-text-inverse); border-color: var(--color-surface-inverse); }
 .parts__btn.is-done .parts__n { background: var(--color-action); color: var(--color-action-text); border-color: var(--color-action); }
 
-.progress__track { height: var(--rule-accent-height); background: var(--color-border); }
-.progress__bar { display: block; height: 100%; width: 0; background: var(--color-action); transition: width var(--duration-base) var(--ease-standard); }
+/* Progress meter: one segment per part, filled as the learner goes */
+.meter { border-top: var(--border-hairline); }
+.meter__inner { max-width: var(--container-wide); margin: 0 auto; padding: var(--space-2) var(--space-8); display: flex; align-items: center; gap: var(--space-3); }
+.meter__track { flex: 1; }
+.meter__parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
+.meter__seg { display: block; height: var(--space-1); background: var(--color-border); border-radius: var(--radius-pill); overflow: hidden; }
+.meter__fill { display: block; height: 100%; background: var(--color-action); transition: width var(--duration-base) var(--ease-standard); }
+.meter__seg.is-current { background: var(--color-highlight-bg); box-shadow: inset 0 0 0 1px var(--tl-gold); }
+.meter__text { margin: 0; font: var(--weight-semibold) var(--text-xs)/1 var(--font-body); color: var(--color-text-muted); min-width: 2.5em; text-align: right; }
+@media (max-width: 40rem) { .meter__inner { padding: var(--space-2) var(--space-4); } }
 
 .preview-banner { background: var(--color-highlight-bg); border-bottom: var(--border-hairline); }
 .preview-banner__inner {
@@ -439,3 +447,41 @@ button.attach:hover { border-color: var(--color-text); }
   .tl-quiz__option .tl-quiz__status { flex-basis: 100%; padding-left: calc(var(--icon-md) + var(--space-4) + 1.1em + var(--space-4)); }
 }
 .reader__body > .sim-link-wrap { display: block; margin: 0 0 var(--space-4); }
+
+/* ---------- Opening screen ------------------------------------------------ */
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-8); margin: 0 0 var(--space-8); padding: var(--space-4) 0; border-top: var(--border-hairline); border-bottom: var(--border-hairline); }
+.facts div { display: flex; flex-direction: column; gap: var(--space-1); }
+.facts dt { font: var(--weight-semibold) var(--text-2xs)/1 var(--font-body); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-text-muted); }
+.facts dd { margin: 0; font: var(--weight-medium) var(--text-md)/var(--leading-snug) var(--font-heading); }
+.welcome-h { font: var(--weight-semibold) var(--text-sm)/var(--leading-normal) var(--font-body); margin: 0 0 var(--space-2); }
+.goals { list-style: none; margin: 0 0 var(--space-8); padding: 0; max-width: var(--story-card-width); }
+.goals li { display: flex; gap: var(--space-3); padding: var(--space-1) 0; }
+.goals .ico { color: var(--color-accent); margin-top: var(--space-1); width: var(--icon-sm); height: var(--icon-sm); }
+.screen--welcome .split { align-items: start; }
+.screen--welcome .split__art { position: sticky; top: var(--space-24); }
+@media (max-width: 56rem) { .screen--welcome .split__art { position: static; } }
+
+/* ---------- Finished screen and the printable card ------------------------ */
+.card-h { margin-top: var(--space-10); margin-bottom: var(--space-2); }
+.print-card {
+  background: var(--color-surface); border: var(--border-hairline); border-top: var(--border-accent);
+  padding: var(--space-6) var(--space-8) var(--space-8); margin-top: var(--space-4);
+}
+.print-card__brand { margin: 0 0 var(--space-2); font: var(--weight-semibold) var(--text-2xs)/1.4 var(--font-body); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-accent); }
+.print-card__title { font: var(--weight-medium) var(--text-2xl)/var(--leading-snug) var(--font-heading); letter-spacing: var(--tracking-snug); margin: 0 0 var(--space-4); }
+.print-card__steps { list-style: none; margin: 0; padding: 0; }
+.print-card__steps li { display: flex; gap: var(--space-4); padding: var(--space-3) 0; border-top: var(--border-hairline); }
+.print-card__n { display: inline-grid; place-items: center; flex: none; width: var(--icon-lg); height: var(--icon-lg); border-radius: var(--radius-circle); background: var(--color-action); color: var(--color-action-text); font: var(--weight-semibold) var(--text-xs)/1 var(--font-body); }
+.print-card__clicked { display: flex; gap: var(--space-3); margin: var(--space-4) 0 0; padding: var(--space-4); background: var(--color-highlight-bg); font-size: var(--text-sm); line-height: var(--leading-normal); }
+.card-actions { margin-top: var(--space-5); }
+@media (max-width: 40rem) { .print-card { padding: var(--space-5); } .print-card__title { font-size: var(--text-xl); } }
+
+@media print {
+  body.tl-base { background: var(--tl-white); display: block; }
+  body * { visibility: hidden; }
+  .print-card, .print-card * { visibility: visible; }
+  .print-card { position: absolute; left: 0; top: 0; width: 100%; margin: 0; border-color: var(--tl-rule); }
+  .print-card__n { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .print-card__clicked { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .course-bar { position: static; }
+}

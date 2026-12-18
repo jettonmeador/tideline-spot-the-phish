@@ -8,7 +8,7 @@
 .tl-base .h-bar a { color: var(--color-text-inverse); }
 .tl-base .h-bar a:hover { color: var(--tl-gold); }
 
-.h-main { max-width: var(--container-wide); margin: 0 auto; padding: var(--space-6); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.h-main { max-width: var(--container-wide); margin: 0 auto; padding: var(--space-6); display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
 .h-course__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); margin-bottom: var(--space-3); }
 .h-course__head .tl-h5 { margin: 0; }
 .h-status { margin: 0; font: var(--weight-medium) var(--text-sm)/1 var(--font-mono); color: var(--color-text-muted); }
@@ -42,3 +42,24 @@
   .h-main { grid-template-columns: 1fr; padding: var(--space-4); }
   .h-frame { height: 80svh; }
 }
+
+/* Launch mode and quirks */
+.h-fieldset { border: 0; border-top: var(--border-hairline); margin: var(--space-4) 0 0; padding: var(--space-3) 0 0; min-width: 0; }
+.h-fieldset legend { padding: 0; margin-bottom: var(--space-1); }
+.h-fieldset .tl-check { font-size: var(--text-sm); min-height: var(--tap-target); padding-block: var(--space-1); }
+.h-fieldset .tl-hint { display: inline; }
+.h-radio { display: flex; gap: var(--space-3); align-items: flex-start; min-height: var(--tap-target); padding-block: var(--space-1); font-size: var(--text-sm); cursor: pointer; }
+.h-radio input { margin: 0.2em 0 0; width: var(--icon-md); height: var(--icon-md); accent-color: var(--color-action); flex: none; }
+.h-radio input:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+
+/* The call log: fixed columns so call names stay on one line */
+.h-table--log { table-layout: fixed; min-width: 30rem; }
+.h-table--log th:nth-child(1), .h-table--log td.h-n { width: var(--space-10); color: var(--color-text-muted); }
+.h-table--log th:nth-child(2), .h-table--log td.h-call { width: calc(var(--space-24) + var(--space-2)); }
+.h-table--log th:nth-child(4), .h-table--log td.h-ret { width: calc(var(--space-24) + var(--space-6)); }
+.h-table--log td.h-ret { overflow-wrap: break-word; }
+.h-table--log td.h-call, .h-table--log td.h-call code { white-space: nowrap; overflow-wrap: normal; font-weight: var(--weight-semibold); }
+.h-table--log td.h-args { overflow-wrap: anywhere; }
+.h-key { color: var(--color-text); }
+.h-val { color: var(--color-link); }
+.h-table tr.is-note td { background: var(--color-highlight-bg); font-style: italic; }

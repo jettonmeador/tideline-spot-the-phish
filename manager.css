@@ -1,0 +1,73 @@
+/* Spot the phish: training manager guide (manager.html only, not in the SCORM zip).
+   Every value comes from tokens.css. */
+
+.mg-wrap { max-width: var(--container-narrow); margin: 0 auto; padding: 0 var(--space-5); }
+
+.mg-top { border-bottom: var(--border-hairline); }
+.mg-top__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--tap-target); padding-block: var(--space-3); }
+.mg-top img { display: block; height: 30px; width: auto; }
+.mg-top a { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-link); display: inline-flex; align-items: center; min-height: var(--tap-target); }
+
+.mg-hero { padding-block: var(--space-12) var(--space-8); }
+.mg-hero h1 { margin: var(--space-2) 0 var(--space-4); }
+.mg-hero .tl-lede { margin: 0; max-width: var(--measure); }
+
+.mg-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-4) var(--space-6); margin: var(--space-8) 0 0; padding: var(--space-5) 0; border-block: var(--border-hairline); }
+.mg-facts div { margin: 0; }
+.mg-facts dt { font-size: var(--text-2xs); font-weight: var(--weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+.mg-facts dd { margin: var(--space-1) 0 0; font-family: var(--font-heading); font-weight: var(--weight-medium); font-size: var(--text-md); }
+
+.mg-toc { margin: var(--space-8) 0 0; }
+.mg-toc h2 { font-size: var(--text-sm); font-family: var(--font-body); font-weight: var(--weight-semibold); margin: 0 0 var(--space-2); }
+.mg-toc ol { margin: 0; padding-left: var(--space-5); }
+.mg-toc li { margin: 0; }
+.mg-toc a { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-link); }
+
+.mg-section { padding-block: var(--space-10); border-top: var(--border-hairline); }
+.mg-section > h2 { margin: var(--space-2) 0 var(--space-5); }
+.mg-section h3 { margin: var(--space-8) 0 var(--space-3); }
+.mg-section p, .mg-section li { max-width: var(--measure); }
+.mg-section ol, .mg-section ul { padding-left: var(--space-5); }
+.mg-section li + li { margin-top: var(--space-2); }
+.mg-section .tl-callout { margin: var(--space-6) 0; }
+
+.mg-table-wrap { overflow-x: auto; margin: var(--space-4) 0 var(--space-6); border-top: var(--border-hairline); }
+.mg-table-wrap:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.mg-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: var(--leading-normal); }
+.mg-table caption { text-align: left; font-size: var(--text-sm); color: var(--color-text-muted); padding: var(--space-3) 0; caption-side: top; }
+.mg-table th, .mg-table td { text-align: left; vertical-align: top; padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: var(--border-hairline); }
+.mg-table thead th { font-size: var(--text-2xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); font-weight: var(--weight-semibold); }
+.mg-table code { font-family: var(--font-mono); font-size: var(--text-xs); overflow-wrap: break-word; }
+.mg-table td:first-child, .mg-table th[scope="row"] { min-width: 7.5rem; }
+
+code { font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere; }
+
+.mg-script { list-style: none; padding: 0 !important; margin: var(--space-5) 0 0; }
+.mg-script > li { display: grid; grid-template-columns: 5.5rem 1fr; gap: var(--space-4); padding: var(--space-5) 0; border-top: var(--border-hairline); max-width: none; margin: 0 !important; }
+.mg-script__time { font-family: var(--font-heading); font-weight: var(--weight-medium); font-size: var(--text-md); color: var(--color-accent); }
+.mg-script__time small { display: block; font-family: var(--font-body); font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-regular); }
+.mg-script h3 { margin: 0 0 var(--space-2); font-size: var(--text-lg); }
+.mg-script p { margin: 0 0 var(--space-2); }
+.mg-say { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border-left: var(--border-accent); background: var(--color-bg-alt); }
+.mg-say p:last-child { margin-bottom: 0; }
+
+.mg-foot { border-top: var(--border-hairline); padding-block: var(--space-8) var(--space-12); font-size: var(--text-xs); color: var(--color-text-muted); }
+.mg-foot img { height: 22px; width: auto; display: block; margin-bottom: var(--space-3); }
+
+@media (max-width: 560px) {
+  /* Tables become one labelled block per row on phones */
+  .mg-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mg-table, .mg-table caption, .mg-table tbody, .mg-table tr, .mg-table th, .mg-table td { display: block; }
+  .mg-table tr { padding: var(--space-3) 0; border-bottom: var(--border-hairline); }
+  .mg-table th, .mg-table td { border: 0; padding: var(--space-1) 0; }
+  .mg-table th[scope="row"] { font-size: var(--text-base); padding-bottom: var(--space-2); }
+  .mg-table td::before { content: attr(data-label); display: block; font-size: var(--text-2xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); font-weight: var(--weight-semibold); }
+  .mg-hero { padding-block: var(--space-8) var(--space-6); }
+  .mg-script > li { grid-template-columns: 1fr; gap: var(--space-2); }
+}
+
+@media print {
+  .mg-top a, .mg-toc { display: none; }
+  .mg-section { break-inside: avoid-page; padding-block: var(--space-6); }
+  .mg-script > li { break-inside: avoid; }
+}

@@ -21,6 +21,7 @@
   <resources>
     <resource identifier="res_spot_the_phish" type="webcontent" adlcp:scormtype="sco" href="index.html">
       <file href="assets/app.js"/>
+      <file href="assets/bookmark.js"/>
       <file href="assets/content.js"/>
       <file href="assets/illustrations.js"/>
       <file href="assets/logo/tideline-mark.svg"/>

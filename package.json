@@ -6,11 +6,12 @@
   "scripts": {
     "build": "node scripts/build.cjs",
     "check": "node scripts/check-a11y.cjs",
-    "test": "node tests/scorm.test.cjs",
+    "test": "node tests/run-all.cjs",
     "serve": "node scripts/serve.cjs",
     "screenshots": "node scripts/screenshots.cjs"
   },
   "devDependencies": {
-    "axe-core": "^4.10.0"
+    "axe-core": "^4.10.0",
+    "scorm-again": "^3.7.2"
   }
 }

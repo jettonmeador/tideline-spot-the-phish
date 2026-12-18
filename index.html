@@ -24,9 +24,13 @@
       </nav>
       <div class="course-bar__actions" id="course-actions"></div>
     </div>
-    <div class="progress">
-      <div class="progress__track" aria-hidden="true"><span class="progress__bar" id="progress-bar"></span></div>
-      <p class="tl-visually-hidden" id="progress-text"></p>
+    <div class="meter">
+      <div class="meter__inner">
+        <div class="meter__track" id="meter" role="progressbar" aria-label="Module progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="meter__parts" id="meter-parts" aria-hidden="true"></span>
+        </div>
+        <p class="meter__text" id="meter-text" aria-hidden="true">0%</p>
+      </div>
     </div>
   </header>
 
@@ -61,6 +65,7 @@
 
   <script src="assets/content.js"></script>
   <script src="assets/illustrations.js"></script>
+  <script src="assets/bookmark.js"></script>
   <script src="assets/scorm.js"></script>
   <script src="assets/app.js"></script>
 </body>

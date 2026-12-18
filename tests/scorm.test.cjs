@@ -176,8 +176,9 @@ function loadContent() {
   });
   await check("bookmark: lesson_location and suspend_data describe the spot", () => {
     assert.strictEqual(snap.record.lesson_location, "inbox:e4");
-    assert(snap.record.suspend_data.length <= 4096);
-    const sd = JSON.parse(snap.record.suspend_data);
+    assert(snap.record.suspend_data.length <= 255, "bookmark must fit a 255-character LMS");
+    const sd = require("./lib.cjs").decode(snap.record.suspend_data);
+    assert(sd, "bookmark does not decode");
     assert.deepStrictEqual(sd.ib, { e1: "R", e2: "S", e3: "R", e4: "S" });
     assert.deepStrictEqual(sd.done.sort(), ["story", "tells"]);
     assert.strictEqual(snap.record.lesson_status, "incomplete");
@@ -256,7 +257,7 @@ function loadContent() {
   await check("retake with 5 of 6: score.raw 83, lesson_status passed", async () => {
     assert.strictEqual(snap.record.score.raw, "83");
     assert.strictEqual(snap.record.lesson_status, "passed");
-    assert.match(await f.textContent("h1"), /You passed/);
+    assert.match(await f.textContent("h1"), /You.ve finished/);
   });
   await check("all 20 interactions are valid and match the answers", () => {
     const its = snap.record.interactions;
@@ -398,6 +399,32 @@ function loadContent() {
     assert.strictEqual(r.dur, "0ms");
   });
   await rm.close();
+
+  /* ---------- Opening screen, meter and printable card ---------- */
+  const sc = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const sp = await sc.newPage();
+  await sp.goto(base + "index.html?screen=welcome", { waitUntil: "networkidle" });
+  await check("opening screen: time, parts, pass mark and four goals; meter at 0%", async () => {
+    const facts = await sp.textContent(".facts");
+    assert.match(facts, /About 10 minutes/);
+    assert.match(facts, /80%/);
+    assert.strictEqual(await sp.locator(".goals li").count(), 4);
+    assert.strictEqual(await sp.getAttribute("#meter", "aria-valuenow"), "0");
+    assert.strictEqual(await sp.locator(".meter__seg").count(), 4);
+  });
+  await sp.goto(base + "index.html?screen=results&quiz=1,2,3,0,1,0", { waitUntil: "networkidle" });
+  await check("finished screen: meter at 100%, score, and a card that prints on its own", async () => {
+    assert.strictEqual(await sp.getAttribute("#meter", "aria-valuenow"), "100");
+    assert.match(await sp.textContent("h1"), /You.ve finished/);
+    assert(await sp.getByRole("button", { name: "Print the card" }).isVisible());
+    await sp.emulateMedia({ media: "print" });
+    const shown = await sp.evaluate(() => {
+      const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
+      return { card: vis(document.querySelector(".print-card")), header: vis(document.querySelector(".course-bar")), button: [...document.querySelectorAll("button")].some(vis) };
+    });
+    assert.deepStrictEqual(shown, { card: true, header: false, button: false });
+  });
+  await sc.close();
 
   /* ---------- Package ---------- */
   await check("upload package: imsmanifest.xml at the zip root lists every file", async () => {

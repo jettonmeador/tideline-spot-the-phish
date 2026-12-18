@@ -14,6 +14,24 @@
     { id: "check", n: 4, title: "Knowledge check", short: "Check", minutes: 2 },
   ];
 
+  const goals = [
+    "Explain why phishing fools smart, careful people",
+    "Spot the five tells in any email, on a laptop or a phone",
+    "Check where a link really goes before you click",
+    "Report a suspicious email, and know what to do if you already clicked",
+  ];
+
+  /* The printable card on the finished screen */
+  const card = {
+    title: "When you spot a phish",
+    steps: [
+      { name: "Stop", text: "Don't click links, open attachments, or reply." },
+      { name: "Check", text: "Look for the five tells: the sender's address, pressure to act now, a link that doesn't match, an attachment you didn't expect, and a request for login or payment." },
+      { name: "Report", text: "Select Report phishing in your mail app. Not sure? Report it anyway." },
+    ],
+    clicked: "Already clicked or typed your password? Report it right away and change your password. Call the IT Service Desk at extension 4400. You won't be in trouble for reporting.",
+  };
+
   /* ---- Part 1: the story --------------------------------------------- */
   const story = [
     {
@@ -382,5 +400,5 @@
   ];
 
   window.STP = window.STP || {};
-  Object.assign(window.STP, { ORG_DOMAIN, me, parts, story, tells, tellIds, emails, questions });
+  Object.assign(window.STP, { ORG_DOMAIN, me, parts, goals, card, story, tells, tellIds, emails, questions });
 })();

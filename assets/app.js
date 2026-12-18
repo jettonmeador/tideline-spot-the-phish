@@ -1,12 +1,17 @@
 /* Spot the phish · module logic
-   One page, several screens. Every screen change saves the learner's place
-   (cmi.core.lesson_location) and progress (cmi.suspend_data) so a learner
-   who leaves comes back to the same spot. */
+   One page, several screens. The learner's place (cmi.core.lesson_location)
+   and progress (cmi.suspend_data) are saved so a learner who leaves comes
+   back to the same spot. Saving is kind to slow or fussy LMSs: a value is
+   only sent when it changed, key moments (an answer, a finished part, the
+   score) are committed straight away, and everything else is committed in
+   batches. */
 (function () {
   "use strict";
 
   const S = window.STP;
-  const { Scorm, icon, scenes } = S;
+  const { Scorm, Bookmark, icon, scenes } = S;
+  const BATCH_MS = 4000; // commit ordinary progress at most this often
+  const EMAIL_IDS = S.emails.map((e) => e.id);
   const PASS_DEFAULT = 80;
   const STORY_N = S.story.length;
   const TELLS_N = S.tells.length + 1; // five tells and a recap
@@ -19,7 +24,7 @@
   const $ = (sel, el) => (el || document).querySelector(sel);
   const $$ = (sel, el) => Array.from((el || document).querySelectorAll(sel));
 
-  const fresh = () => ({ v: 1, at: "welcome", done: [], ib: {}, seen: [], open: null, q: Array(Q_N).fill(null), qk: Array(Q_N).fill(0), att: 1, score: null, res: null, ic: 0, lp: {} });
+  const fresh = () => ({ v: 2, at: "welcome", done: [], ib: {}, seen: [], open: null, q: Array(Q_N).fill(null), qk: Array(Q_N).fill(0), att: 1, score: null, res: null, ic: 0, lp: {} });
 
   let state = fresh();
   let mastery = PASS_DEFAULT;
@@ -37,35 +42,96 @@
     return state.at === "inbox" && state.open ? `inbox:${state.open}` : state.at;
   }
 
-  function save(commit = true) {
-    if (qa || exited) return;
-    const data = JSON.stringify(state);
-    Scorm.set("cmi.core.lesson_location", lessonLocation());
-    Scorm.set("cmi.suspend_data", data.length <= 4096 ? data : JSON.stringify({ ...state, seen: [] }));
-    if (commit) Scorm.commit();
+  /* Values last sent to the LMS, so unchanged values are never re-sent. */
+  const sent = {};
+  let needCommit = false;
+  let batchTimer = null;
+
+  function put(key, value) {
+    value = String(value);
+    if (sent[key] === value) return;
+    if (Scorm.set(key, value)) {
+      sent[key] = value;
+      needCommit = true;
+    }
   }
 
+  /* Record progress. urgent: send and commit now (an answer, a finished part,
+     the score). Otherwise: send and commit together within BATCH_MS. */
+  function save({ urgent = false } = {}) {
+    if (qa || exited) return;
+    if (urgent) return flush();
+    if (!batchTimer) batchTimer = setTimeout(flush, BATCH_MS);
+  }
+
+  function flush({ commit = true } = {}) {
+    clearTimeout(batchTimer);
+    batchTimer = null;
+    if (qa || exited) return;
+    put("cmi.core.lesson_location", lessonLocation());
+    put("cmi.suspend_data", Bookmark.encode(state, EMAIL_IDS, Q_N));
+    if (commit && needCommit) {
+      Scorm.commit();
+      needCommit = false;
+    }
+  }
+
+  /* Returns "resumed", "recovered" (bookmark damaged, rebuilt from the
+     location), "lost" (nothing usable) or "" (a first visit). */
   function restore() {
     const raw = Scorm.get("cmi.suspend_data");
-    if (!raw) return false;
-    try {
-      const s = JSON.parse(raw);
-      if (!s || s.v !== 1) return false;
+    const loc = Scorm.get("cmi.core.lesson_location");
+    sent["cmi.suspend_data"] = raw;
+    sent["cmi.core.lesson_location"] = loc;
+    if (!raw && !loc) return "";
+    let s = Bookmark.decode(raw, EMAIL_IDS, Q_N, 4) || fromV1(raw);
+    if (s) {
       state = Object.assign(fresh(), s);
       // lesson_location wins if it disagrees with the saved snapshot
-      const loc = Scorm.get("cmi.core.lesson_location");
-      if (loc) {
-        const [at, open] = loc.split(":");
-        if (validLocation(at)) {
-          state.at = at;
-          if (open && S.emails.some((e) => e.id === open)) state.open = open;
-        }
+      const [at, open] = (loc || "").split(":");
+      if (validLocation(at)) {
+        state.at = at;
+        if (open && EMAIL_IDS.includes(open)) state.open = open;
       }
       if (!validLocation(state.at) || !unlocked(partOf(state.at))) state.at = "welcome";
-      return true;
-    } catch (e) {
-      return false;
+      return "resumed";
     }
+    if (loc && validLocation(loc.split(":")[0])) {
+      fromLocation(loc.split(":")[0]);
+      return "recovered";
+    }
+    return "lost";
+  }
+
+  /* Bookmarks written by milestone 1 (JSON) still resume. */
+  function fromV1(raw) {
+    if (!raw || raw[0] !== "{") return null;
+    try {
+      const s = JSON.parse(raw);
+      return s && s.v === 1 && Array.isArray(s.done) ? s : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* The bookmark was damaged: rebuild what we can from the location alone.
+     Parts before it count as done; answers inside the current part are lost,
+     so the learner restarts that part. A recorded result is kept. */
+  function fromLocation(at) {
+    state = fresh();
+    const part = partOf(at);
+    const order = S.parts.map((p) => p.id);
+    order.slice(0, Math.max(0, order.indexOf(part))).forEach(markDone);
+    state.at = { story: at, tells: at, inbox: "inbox", check: "check-1" }[part] || "welcome";
+    const status = Scorm.get("cmi.core.lesson_status");
+    const raw = parseInt(Scorm.get("cmi.core.score.raw"), 10);
+    if ((status === "passed" || status === "failed") && Number.isFinite(raw)) {
+      order.forEach(markDone);
+      state.res = status;
+      state.score = raw;
+      state.at = "results";
+    }
+    state.ic = parseInt(Scorm.get("cmi.interactions._count"), 10) || 0;
   }
 
   function validLocation(loc) {
@@ -94,16 +160,26 @@
     if (!state.done.includes(partId)) state.done.push(partId);
   }
 
-  function progressPercent() {
-    const steps = STORY_N + TELLS_N + S.emails.length + Q_N;
-    let n = 0;
+  /* How far through each part the learner is, from 0 to 1. */
+  function partProgress() {
     const loc = state.at;
-    const idx = (p) => Number(loc.split("-")[1] || 0);
-    n += state.done.includes("story") ? STORY_N : partOf(loc) === "story" ? idx() - 1 : 0;
-    n += state.done.includes("tells") ? TELLS_N : partOf(loc) === "tells" ? idx() - 1 : 0;
-    n += Object.keys(state.ib).length;
-    n += state.done.includes("check") ? Q_N : state.qk.filter(Boolean).length;
-    return Math.round((n / steps) * 100);
+    const n = Number(loc.split("-")[1] || 0);
+    const frac = (part, steps, current) => (state.done.includes(part) ? 1 : current / steps);
+    return {
+      story: frac("story", STORY_N, partOf(loc) === "story" ? n - 1 : 0),
+      tells: frac("tells", TELLS_N, partOf(loc) === "tells" ? n - 1 : 0),
+      inbox: frac("inbox", S.emails.length, Object.keys(state.ib).length),
+      check: frac("check", Q_N, state.qk.filter(Boolean).length),
+    };
+  }
+
+  /* Overall percent, weighted by the number of steps in each part, from the
+     same numbers the meter segments show. */
+  function progressPercent() {
+    const pp = partProgress();
+    const steps = { story: STORY_N, tells: TELLS_N, inbox: S.emails.length, check: Q_N };
+    const total = Object.values(steps).reduce((a, b) => a + b, 0);
+    return Math.round((Object.keys(steps).reduce((n, k) => n + pp[k] * steps[k], 0) / total) * 100);
   }
 
   /* ---------------- Navigation ---------------- */
@@ -113,7 +189,7 @@
     const part = partOf(loc);
     if (part) state.lp[part] = loc;
     render(opts);
-    save();
+    save({ urgent: !!opts.urgent });
   }
 
   function goPart(partId) {
@@ -150,8 +226,16 @@
         </button></li>`;
       })
       .join("");
-    $("#progress-bar").style.width = progressPercent() + "%";
-    $("#progress-text").textContent = `${progressPercent()}% complete`;
+    const pp = partProgress();
+    const pct = progressPercent();
+    const cur = S.parts.find((p) => p.id === current);
+    const meter = $("#meter");
+    meter.setAttribute("aria-valuenow", String(pct));
+    meter.setAttribute("aria-valuetext", `${pct}% complete${cur ? `, part ${cur.n} of 4: ${cur.title}` : ""}`);
+    $("#meter-parts").innerHTML = S.parts
+      .map((p) => `<span class="meter__seg${current === p.id ? " is-current" : ""}"><span class="meter__fill" style="width:${Math.round(pp[p.id] * 100)}%"></span></span>`)
+      .join("");
+    $("#meter-text").textContent = `${pct}%`;
   }
 
   /* ---------------- Screens ---------------- */
@@ -175,13 +259,21 @@
     return `<section class="screen screen--welcome" aria-labelledby="h-welcome">
       <div class="split">
         <div class="split__text">
-          <p class="tl-overline">Security awareness · About 10 minutes</p>
+          <p class="tl-overline">Security awareness</p>
           <h1 class="tl-display" id="h-welcome" tabindex="-1">Spot the <em>phish</em></h1>
           <p class="tl-lede">${firstName ? `Hi ${esc(firstName)}. ` : ""}Most cyberattacks start with an email. In about ten minutes you'll learn how to spot one, and what to do when you do.</p>
+          <dl class="facts">
+            <div><dt>Time</dt><dd>About 10 minutes</dd></div>
+            <div><dt>Parts</dt><dd>4, in order</dd></div>
+            <div><dt>To pass</dt><dd>${mastery}% on the check</dd></div>
+          </dl>
+          <h2 class="welcome-h">By the end, you'll be able to</h2>
+          <ul class="goals">${S.goals.map((g) => `<li>${icon("check")}<span>${esc(g)}</span></li>`).join("")}</ul>
+          <h2 class="welcome-h">What's inside</h2>
           <ol class="part-list">
             ${S.parts.map((p) => `<li><span class="part-list__n" aria-hidden="true">${p.n}</span><span class="part-list__title">${esc(p.title)}</span><span class="part-list__min">${p.minutes} min</span></li>`).join("")}
           </ol>
-          <p class="tl-small">You'll need 80% on the final check to pass. Your place is saved as you go.</p>
+          <p class="tl-small">Your place is saved as you go, so you can stop and come back. It works on a phone too.</p>
           <div class="tl-btn-group">
             <button type="button" class="tl-btn tl-btn--primary" data-action="start">${resume ? "Continue where you left off" : "Start the module"}${icon("next")}</button>
           </div>
@@ -508,10 +600,18 @@
       })
       .join("");
     const exitBtn = Scorm.mode === "lms" ? `<button type="button" class="tl-btn tl-btn--primary" data-action="exit">${icon("exit")}Save and exit</button>` : "";
+    const answered = state.q.some((a) => a != null);
+    const card = S.card;
+    const cardHtml = `<section class="print-card" aria-labelledby="card-h">
+          <p class="print-card__brand">Harborview Credit Union · Spot the phish</p>
+          <h2 class="print-card__title" id="card-h">${esc(card.title)}</h2>
+          <ol class="print-card__steps">${card.steps.map((st, i) => `<li><span class="print-card__n" aria-hidden="true">${i + 1}</span><span><strong>${esc(st.name)}.</strong> ${esc(st.text)}</span></li>`).join("")}</ol>
+          <p class="print-card__clicked">${icon("info")}<span>${esc(card.clicked)}</span></p>
+        </section>`;
     return `<section class="screen screen--results" aria-labelledby="h-results">
       <div class="wrap wrap--narrow">
-        ${overline("check")}
-        <h1 class="tl-h2" id="h-results" tabindex="-1">${passed ? "You <em>passed</em>" : "Not quite there yet"}</h1>
+        ${passed ? `<p class="tl-overline">Finished</p>` : overline("check")}
+        <h1 class="tl-h2" id="h-results" tabindex="-1">${passed ? "You've <em>finished</em>" : "Not quite there yet"}</h1>
         <div class="score ${passed ? "score--pass" : "score--fail"}">
           <p class="score__n">${state.score}<span>%</span></p>
           <p class="score__text"><span class="score__badge">${icon(passed ? "check" : "cross")}${passed ? "Passed" : "Not passed yet"}</span>
@@ -520,11 +620,20 @@
         <p class="tl-lede">${passed
           ? "Well done. You know the five tells and what to do when you spot one: don't click, report it. That pause protects you, your coworkers, and Harborview's members."
           : `You need ${mastery}% to pass. Review the questions below, look back at the five tells if you like, then try the check again.`}</p>
-        <div class="tl-btn-group">
-          ${passed ? exitBtn : `<button type="button" class="tl-btn tl-btn--primary" data-action="retake">${icon("restart")}Retake the check</button><button type="button" class="tl-btn tl-btn--secondary" data-go="tells-1">Review the five tells</button>`}
-        </div>
-        <h2 class="tl-h4 review-h">Your answers</h2>
-        <ol class="review">${review}</ol>
+        ${passed
+          ? `<h2 class="tl-h4 card-h">Keep this card handy</h2>
+             <p class="tl-body">Print it for your desk, or save it as a PDF from the print window.</p>
+             ${cardHtml}
+             <div class="tl-btn-group card-actions">
+               <button type="button" class="tl-btn tl-btn--secondary" data-action="print">${icon("file")}Print the card</button>
+               ${exitBtn}
+             </div>`
+          : `<div class="tl-btn-group">
+               <button type="button" class="tl-btn tl-btn--primary" data-action="retake">${icon("restart")}Retake the check</button>
+               <button type="button" class="tl-btn tl-btn--secondary" data-go="tells-1">Review the five tells</button>
+             </div>`}
+        ${answered ? `<h2 class="tl-h4 review-h">Your answers</h2>
+        <ol class="review">${review}</ol>` : ""}
       </div>
     </section>`;
   }
@@ -554,7 +663,7 @@
   function render({ focus = "heading", notice } = {}) {
     renderHeader();
     const main = mainEl();
-    main.innerHTML = (notice ? `<div class="wrap wrap--notice"><div class="tl-callout tl-callout--note notice" role="status">${icon("restart")}<p class="tl-callout__title">Welcome back</p><p class="tl-callout__body">${esc(notice)}</p></div></div>` : "") + screenFor(state.at);
+    main.innerHTML = (notice ? `<div class="wrap wrap--notice"><div class="tl-callout tl-callout--note notice" role="status">${icon("restart")}<p class="tl-callout__title">${esc(notice.title)}</p><p class="tl-callout__body">${esc(notice.body)}</p></div></div>` : "") + screenFor(state.at);
     main.dataset.screen = partOf(state.at) || "welcome";
     document.title = `${titleFor(state.at)} · Spot the phish`;
     if (focus === "heading") {
@@ -584,9 +693,11 @@
     save();
   }
 
+  /* The LMS's interaction count is read once at launch; after that the
+     module counts for itself (state.ic travels in the bookmark). */
+  let lmsInteractions = 0;
   function nextInteractionIndex() {
-    const lms = parseInt(Scorm.get("cmi.interactions._count"), 10);
-    return Math.max(Number.isFinite(lms) ? lms : 0, state.ic);
+    return Math.max(lmsInteractions, state.ic);
   }
 
   function recordInteraction({ id, type, response, correct, result }) {
@@ -601,6 +712,7 @@
     Scorm.set(k + "weighting", "1");
     Scorm.set(k + "time", Scorm.clockTime(new Date()));
     state.ic = n + 1;
+    needCommit = true;
   }
 
   function answerEmail(answer) {
@@ -610,7 +722,7 @@
     recordInteraction({ id: `inbox_${e.id}`, type: "true-false", response: answer === "R" ? "t" : "f", correct: e.phish ? "t" : "f", result: isCorrect(e) ? "correct" : "wrong" });
     if (inboxCounts().sorted === S.emails.length) markDone("inbox");
     render({ focus: "#verdict" });
-    save();
+    save({ urgent: true });
   }
 
   /* Reveal the real address of a practice link or attachment. */
@@ -653,15 +765,15 @@
   function special(target) {
     if (target === "@story-done") {
       markDone("story");
-      return go("tells-1");
+      return go("tells-1", { urgent: true });
     }
     if (target === "@tells-done") {
       markDone("tells");
-      return go("inbox");
+      return go("inbox", { urgent: true });
     }
     if (target === "@inbox-done") {
       markDone("inbox");
-      return go("check-1");
+      return go("check-1", { urgent: true });
     }
     if (target === "@check-done") return finishCheck();
   }
@@ -683,8 +795,9 @@
       Scorm.set("cmi.core.score.max", "100");
       Scorm.set("cmi.core.score.raw", String(score));
       Scorm.set("cmi.core.lesson_status", prior === "passed" ? "passed" : state.res);
+      needCommit = true;
     }
-    go("results");
+    go("results", { urgent: true });
   }
 
   function bind() {
@@ -733,9 +846,10 @@
         state.lp.check = "check-1";
         state.res = state.res === "passed" ? "passed" : "failed";
         state.done = state.done.filter((d) => d !== "check");
-        return go("check-1");
+        return go("check-1", { urgent: true });
       }
       if (a === "exit") return saveAndExit();
+      if (a === "print") return window.print();
       if (a === "restart") return confirmRestart();
     });
 
@@ -767,7 +881,7 @@
       const ok = state.q[i] === q.answer;
       recordInteraction({ id: `check_${q.id}`, type: "choice", response: LETTERS[state.q[i]], correct: LETTERS[q.answer], result: ok ? "correct" : "wrong" });
       render({ focus: "#feedback" });
-      save();
+      save({ urgent: true });
     });
 
     // Hover and keyboard focus reveal the real address
@@ -824,11 +938,16 @@
     // Leaving the page by any route ends the session cleanly
     const leave = () => {
       if (exited || qa) return;
-      save(false);
+      flush({ commit: false });
       Scorm.finish(state.res === "passed" ? "" : "suspend");
     };
     window.addEventListener("pagehide", leave);
     window.addEventListener("beforeunload", leave);
+    window.addEventListener("unload", leave);
+    // Phones may never fire pagehide when a tab is swiped away: save on hide
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flush();
+    });
   }
 
   function nextStop() {
@@ -839,7 +958,7 @@
   }
 
   function saveAndExit() {
-    save(false);
+    flush({ commit: false });
     Scorm.finish(state.res === "passed" ? "" : "suspend");
     exited = true;
     $("#course-actions").hidden = true;
@@ -863,7 +982,7 @@
     Scorm.set("cmi.core.lesson_status", "incomplete");
     mobileView = "list";
     render();
-    save();
+    save({ urgent: true });
   }
 
   /* ---------------- Preview-only review links ---------------- */
@@ -908,8 +1027,15 @@
 
   /* ---------------- Start ---------------- */
 
-  function start() {
-    Scorm.init();
+  async function start() {
+    bind();
+    const main = mainEl();
+    // An LMS may add its API a moment after the course loads
+    const waiting = setTimeout(() => {
+      main.innerHTML = `<div class="wrap wrap--narrow"><p class="tl-body connecting" role="status">Connecting to your learning system…</p></div>`;
+    }, 400);
+    await Scorm.init();
+    clearTimeout(waiting);
     document.documentElement.dataset.mode = Scorm.mode;
 
     const ms = parseFloat(Scorm.get("cmi.student_data.mastery_score"));
@@ -922,7 +1048,11 @@
     tracking = !(mode === "review" || mode === "browse");
 
     const status = Scorm.get("cmi.core.lesson_status");
-    if (tracking && (status === "not attempted" || status === "")) Scorm.set("cmi.core.lesson_status", "incomplete");
+    if (tracking && (status === "not attempted" || status === "")) {
+      Scorm.set("cmi.core.lesson_status", "incomplete");
+      needCommit = true;
+    }
+    lmsInteractions = parseInt(Scorm.get("cmi.interactions._count"), 10) || 0;
 
     if (Scorm.mode === "preview") $("#preview-banner").hidden = false;
     $("#course-actions").innerHTML =
@@ -937,24 +1067,28 @@
       });
     }
 
-    bind();
-
     if (applyReviewParams()) {
       render({ focus: null });
       return;
     }
 
     const entry = Scorm.get("cmi.core.entry");
-    const resumed = restore();
-    if (resumed && state.at !== "welcome") {
-      const p = S.parts.find((x) => x.id === partOf(state.at));
-      render({ notice: `You're back where you left off: part ${p.n}, ${p.title.toLowerCase()}.` });
+    const outcome = restore();
+    const p = S.parts.find((x) => x.id === partOf(state.at));
+    if (outcome === "resumed" && p) {
+      render({ notice: { title: "Welcome back", body: `You're back where you left off: part ${p.n}, ${p.title.toLowerCase()}.` } });
       announce(`Welcome back. You're on part ${p.n}, ${p.title}.`);
+    } else if (outcome === "recovered") {
+      const where = state.at === "results" ? "your results" : `the start of part ${p.n}, ${p.title.toLowerCase()}`;
+      render({ notice: { title: "Welcome back", body: `Your learning system didn't return all of your saved progress, so we've taken you to ${where}. Parts you finished are still marked done.` } });
+      announce(`Welcome back. Some saved progress couldn't be loaded. You're at ${where}.`);
+    } else if (outcome === "lost") {
+      render({ notice: { title: "Welcome back", body: "Your learning system didn't return your saved place, so you're starting from the beginning. It only takes about ten minutes." } });
     } else {
       render({ focus: null });
     }
-    save();
-    S._debug = { get state() { return state; }, entry };
+    save({ urgent: true });
+    S._debug = { get state() { return state; }, entry, outcome };
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

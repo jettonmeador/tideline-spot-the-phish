@@ -104,9 +104,14 @@ with `tokens.css` and `components.css`.
 
 - Copied from `tideline-brand-kit` (main). The kit's check script is
   `scripts/check-a11y.cjs`; its `PAGES` list here covers every module screen
-  (through preview-mode review links) and the SCORM harness.
+  (through preview-mode review links), the SCORM harness, and `manager.html`.
 - Tokens added in `tokens.css`: illustration skin tones and limb width, the
   mock mail app sizes, link-reveal tooltip width, long-press time, callout
   rule width, and the dialog scrim.
+- `manager.html` and `manager.css` are for training managers and stay out of
+  the zip (`scripts/build.cjs` INCLUDE list). Anything under `assets/` ships.
+- Keep `cmi.suspend_data` under 255 characters: change the bookmark only in
+  `assets/bookmark.js`, bump its version prefix, and keep reading older ones.
+- `scorm-again` is a dev dependency for `tests/scorm-again.test.cjs` only.
 - Before calling work done: `npm run build`, `npm test`, `npm run check`,
   and look at `npm run screenshots` at laptop and phone size.
